@@ -1,9 +1,7 @@
-// Create a simple registration page with name, email, and password fields.
-// Send register request to API and store token and user in localStorage.
-// Redirect user to dashboard after successful registration.
 import { useState } from "react";
 import axios from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const Register = () => {
   const [form, setForm] = useState({
@@ -13,6 +11,7 @@ const Register = () => {
   });
 
   const navigate = useNavigate();
+  const { darkMode } = useTheme(); // ✅ global theme
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,9 +29,20 @@ const Register = () => {
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        
+    <div
+      style={{
+        ...styles.container,
+        background: darkMode ? "#121212" : styles.container.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
+      <div
+        style={{
+          ...styles.card,
+          background: darkMode ? "#1e1e1e" : styles.card.background,
+          color: darkMode ? "#fff" : "#000"
+        }}
+      >
         <h2 style={styles.title}>Create Account</h2>
 
         <form onSubmit={handleSubmit} style={styles.form}>
@@ -40,7 +50,12 @@ const Register = () => {
           <input
             type="text"
             placeholder="Full Name"
-            style={styles.input}
+            style={{
+              ...styles.input,
+              background: darkMode ? "#333" : "#fff",
+              color: darkMode ? "#fff" : "#000",
+              border: darkMode ? "1px solid #555" : styles.input.border
+            }}
             onChange={(e) =>
               setForm({ ...form, name: e.target.value })
             }
@@ -49,7 +64,12 @@ const Register = () => {
           <input
             type="email"
             placeholder="Email"
-            style={styles.input}
+            style={{
+              ...styles.input,
+              background: darkMode ? "#333" : "#fff",
+              color: darkMode ? "#fff" : "#000",
+              border: darkMode ? "1px solid #555" : styles.input.border
+            }}
             onChange={(e) =>
               setForm({ ...form, email: e.target.value })
             }
@@ -58,7 +78,12 @@ const Register = () => {
           <input
             type="password"
             placeholder="Password"
-            style={styles.input}
+            style={{
+              ...styles.input,
+              background: darkMode ? "#333" : "#fff",
+              color: darkMode ? "#fff" : "#000",
+              border: darkMode ? "1px solid #555" : styles.input.border
+            }}
             onChange={(e) =>
               setForm({ ...form, password: e.target.value })
             }
@@ -69,16 +94,21 @@ const Register = () => {
 
         <p style={styles.footerText}>
           Already have an account?{" "}
-          <Link to="/login" style={styles.link}>
+          <Link
+            to="/login"
+            style={{
+              ...styles.link,
+              color: darkMode ? "#fff" : styles.link.color
+            }}
+          >
             Login
           </Link>
         </p>
-
       </div>
     </div>
   );
 };
-// Show basic form UI with a link to login page.
+
 const styles = {
   container: {
     height: "100vh",

@@ -1,15 +1,12 @@
-// Create a reusable React component for selecting a driver from a dropdown list.
-// Accept a list of drivers and a setter function as props to update the selected driver ID.
-// Render a select input with a default "Select Driver" option.
-// Create a reusable React component for selecting a driver from a dropdown list.
-// Accept a list of drivers and a setter function as props to update the selected driver ID.
-// Render a select input with a default "Select Driver" option.
 import { useState, useEffect } from "react";
 import axios from "../api/api";
+import { useTheme } from "../context/ThemeContext";
 
 const DriverSelect = ({ setDriverId }) => {
   const [drivers, setDrivers] = useState([]);
   const [selected, setSelected] = useState("");
+
+  const { darkMode } = useTheme();
 
   useEffect(() => {
     fetchDrivers();
@@ -18,10 +15,7 @@ const DriverSelect = ({ setDriverId }) => {
   const fetchDrivers = async () => {
     try {
       const res = await axios.get("/drivers");
-
-      // ✅ only available drivers
       const available = res.data.filter((d) => d.available === true);
-
       setDrivers(available);
     } catch (err) {
       console.error("Driver fetch error:", err);
@@ -35,14 +29,23 @@ const DriverSelect = ({ setDriverId }) => {
   };
 
   return (
-    <div style={styles.container}>
-      
+    <div
+      style={{
+        ...styles.container,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
       <label style={styles.label}>Select Driver</label>
 
       <select
         value={selected}
         onChange={handleChange}
-        style={styles.select}
+        style={{
+          ...styles.select,
+          background: darkMode ? "#333" : "#fff",
+          color: darkMode ? "#fff" : "#000",
+          border: darkMode ? "1px solid #555" : styles.select.border
+        }}
       >
         <option value="">-- Choose Driver --</option>
 
@@ -54,9 +57,15 @@ const DriverSelect = ({ setDriverId }) => {
       </select>
 
       {drivers.length === 0 && (
-        <p style={styles.empty}>No drivers available</p>
+        <p
+          style={{
+            ...styles.empty,
+            color: darkMode ? "#bbb" : styles.empty.color
+          }}
+        >
+          No drivers available
+        </p>
       )}
-
     </div>
   );
 };

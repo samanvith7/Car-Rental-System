@@ -1,12 +1,12 @@
-// Create a simple navbar component with navigation links.
-// Show different links based on whether the user is logged in and their role.
-// Get user data from localStorage and handle logout by clearing storage and redirecting.
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = JSON.parse(localStorage.getItem("user"));
+
+  const { darkMode, toggleTheme } = useTheme(); // ✅ global theme
 
   const logout = () => {
     localStorage.clear();
@@ -16,33 +16,86 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <div style={styles.wrapper}>
+    <div
+      style={{
+        ...styles.wrapper,
+        background: darkMode
+          ? "rgba(20,20,20,0.85)"
+          : styles.wrapper.background,
+        borderBottom: darkMode
+          ? "1px solid rgba(255,255,255,0.1)"
+          : styles.wrapper.borderBottom
+      }}
+    >
       <div style={styles.navbar}>
         
         {/* LOGO */}
         <div style={styles.logoBox}>
-          <span style={styles.logoMain}>Driver</span>
-          <span style={styles.logoAccent}>Now</span>
+          <span
+            style={{
+              ...styles.logoMain,
+              color: darkMode ? "#fff" : styles.logoMain.color
+            }}
+          >
+            Driver
+          </span>
+
+          <span
+            style={{
+              ...styles.logoAccent,
+              color: darkMode ? "#bbb" : styles.logoAccent.color
+            }}
+          >
+            Now
+          </span>
         </div>
 
         {/* LINKS */}
         <div style={styles.links}>
-          <Link to="/" style={isActive("/") ? styles.activeLink : styles.link}>
+          <Link
+            to="/"
+            style={
+              isActive("/")
+                ? { ...styles.activeLink, color: darkMode ? "#fff" : "#000" }
+                : { ...styles.link, color: darkMode ? "#bbb" : "#555" }
+            }
+          >
             Home
           </Link>
 
-          <Link to="/cars" style={isActive("/cars") ? styles.activeLink : styles.link}>
+          <Link
+            to="/cars"
+            style={
+              isActive("/cars")
+                ? { ...styles.activeLink, color: darkMode ? "#fff" : "#000" }
+                : { ...styles.link, color: darkMode ? "#bbb" : "#555" }
+            }
+          >
             Cars
           </Link>
 
           {user?.role === "user" && (
-            <Link to="/dashboard" style={isActive("/dashboard") ? styles.activeLink : styles.link}>
+            <Link
+              to="/dashboard"
+              style={
+                isActive("/dashboard")
+                  ? { ...styles.activeLink, color: darkMode ? "#fff" : "#000" }
+                  : { ...styles.link, color: darkMode ? "#bbb" : "#555" }
+              }
+            >
               Dashboard
             </Link>
           )}
 
           {user?.role === "admin" && (
-            <Link to="/admin" style={isActive("/admin") ? styles.activeLink : styles.link}>
+            <Link
+              to="/admin"
+              style={
+                isActive("/admin")
+                  ? { ...styles.activeLink, color: darkMode ? "#fff" : "#000" }
+                  : { ...styles.link, color: darkMode ? "#bbb" : "#555" }
+              }
+            >
               Admin
             </Link>
           )}
@@ -50,9 +103,29 @@ const Navbar = () => {
 
         {/* RIGHT SIDE */}
         <div style={styles.actions}>
+          
+          {/* ✅ THEME TOGGLE */}
+          <button
+            onClick={toggleTheme}
+            style={{
+              padding: "6px 10px",
+              borderRadius: "6px",
+              border: "none",
+              cursor: "pointer"
+            }}
+          >
+            {darkMode ? "☀️" : "🌙"}
+          </button>
+
           {!user ? (
             <>
-              <Link to="/login" style={styles.loginBtn}>
+              <Link
+                to="/login"
+                style={{
+                  ...styles.loginBtn,
+                  color: darkMode ? "#fff" : styles.loginBtn.color
+                }}
+              >
                 Login
               </Link>
 

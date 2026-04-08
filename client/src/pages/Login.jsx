@@ -1,9 +1,7 @@
-// Create a simple login page with email and password fields.
-// Send login request to API and store token and user in localStorage.
-// Redirect user based on role (admin or user) after login.
 import { useState } from "react";
 import axios from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const Login = () => {
   const [form, setForm] = useState({
@@ -12,6 +10,7 @@ const Login = () => {
   });
 
   const navigate = useNavigate();
+  const { darkMode } = useTheme(); // ✅ global theme
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,8 +32,19 @@ const Login = () => {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.container}>
+    <div
+      style={{
+        ...styles.wrapper,
+        background: darkMode ? "#121212" : styles.wrapper.background
+      }}
+    >
+      <div
+        style={{
+          ...styles.container,
+          background: darkMode ? "#1e1e1e" : styles.container.background,
+          color: darkMode ? "#fff" : "#000"
+        }}
+      >
         
         {/* LEFT IMAGE */}
         <div style={styles.left}>
@@ -53,21 +63,40 @@ const Login = () => {
         </div>
 
         {/* RIGHT FORM */}
-        <div style={styles.right}>
-          
-          <div style={styles.card}>
-            
+        <div
+          style={{
+            ...styles.right,
+            background: darkMode ? "#181818" : styles.right.background
+          }}
+        >
+          <div
+            style={{
+              ...styles.card,
+              background: darkMode ? "#1e1e1e" : styles.card.background,
+              color: darkMode ? "#fff" : "#000"
+            }}
+          >
             <h2 style={styles.title}>Welcome Back</h2>
-            <p style={styles.subText}>
+
+            <p
+              style={{
+                ...styles.subText,
+                color: darkMode ? "#bbb" : styles.subText.color
+              }}
+            >
               Login to continue your journey
             </p>
 
             <form onSubmit={handleSubmit} style={styles.form}>
-              
               <input
                 type="email"
                 placeholder="Email"
-                style={styles.input}
+                style={{
+                  ...styles.input,
+                  background: darkMode ? "#333" : "#fff",
+                  color: darkMode ? "#fff" : "#000",
+                  border: darkMode ? "1px solid #555" : styles.input.border
+                }}
                 onChange={(e) =>
                   setForm({ ...form, email: e.target.value })
                 }
@@ -76,7 +105,12 @@ const Login = () => {
               <input
                 type="password"
                 placeholder="Password"
-                style={styles.input}
+                style={{
+                  ...styles.input,
+                  background: darkMode ? "#333" : "#fff",
+                  color: darkMode ? "#fff" : "#000",
+                  border: darkMode ? "1px solid #555" : styles.input.border
+                }}
                 onChange={(e) =>
                   setForm({ ...form, password: e.target.value })
                 }
@@ -87,13 +121,17 @@ const Login = () => {
 
             <p style={styles.footerText}>
               Don't have an account?{" "}
-              <Link to="/register" style={styles.link}>
+              <Link
+                to="/register"
+                style={{
+                  ...styles.link,
+                  color: darkMode ? "#fff" : styles.link.color
+                }}
+              >
                 Register
               </Link>
             </p>
-
           </div>
-
         </div>
       </div>
     </div>

@@ -1,11 +1,10 @@
-// Create a simple home page with a hero section and features section.
-// Show a heading, short description, and a button to navigate to cars page.
-// Display basic feature cards like pricing, drivers, and car options.
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const Home = () => {
   const user = JSON.parse(localStorage.getItem("user"));
+  const { darkMode } = useTheme();
 
   const [form, setForm] = useState({
     name: "",
@@ -23,8 +22,19 @@ const Home = () => {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.container}>
+    <div
+      style={{
+        ...styles.wrapper,
+        background: darkMode ? "#121212" : styles.wrapper.background
+      }}
+    >
+      <div
+        style={{
+          ...styles.container,
+          background: darkMode ? "#1e1e1e" : styles.container.background,
+          color: darkMode ? "#fff" : "#000"
+        }}
+      >
         
         {/* LEFT IMAGE */}
         <div style={styles.left}>
@@ -43,24 +53,43 @@ const Home = () => {
         </div>
 
         {/* RIGHT SIDE */}
-        <div style={styles.right}>
+        <div
+          style={{
+            ...styles.right,
+            background: darkMode ? "#181818" : styles.right.background
+          }}
+        >
           
           {!user ? (
-            // ================= REGISTER FORM =================
-            <div style={styles.formCard}>
-              
+            <div
+              style={{
+                ...styles.formCard,
+                background: darkMode ? "#1e1e1e" : styles.formCard.background,
+                color: darkMode ? "#fff" : "#000"
+              }}
+            >
               <h2 style={styles.heading}>Create Account</h2>
-              <p style={styles.subText}>
+
+              <p
+                style={{
+                  ...styles.subText,
+                  color: darkMode ? "#bbb" : styles.subText.color
+                }}
+              >
                 Start your journey in seconds
               </p>
 
               <form onSubmit={handleSubmit} style={styles.form}>
-                
                 <input
                   type="text"
                   name="name"
                   placeholder="Full Name"
-                  style={styles.input}
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
                   value={form.name}
                   onChange={handleChange}
                 />
@@ -69,7 +98,12 @@ const Home = () => {
                   type="email"
                   name="email"
                   placeholder="Email"
-                  style={styles.input}
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
                   value={form.email}
                   onChange={handleChange}
                 />
@@ -78,7 +112,12 @@ const Home = () => {
                   type="password"
                   name="password"
                   placeholder="Password"
-                  style={styles.input}
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
                   value={form.password}
                   onChange={handleChange}
                 />
@@ -86,31 +125,49 @@ const Home = () => {
                 <button type="submit" style={styles.button}>
                   Create Account
                 </button>
-
               </form>
 
               <p style={styles.loginText}>
                 Already have an account?{" "}
-                <Link to="/login" style={styles.loginLink}>
+                <Link
+                  to="/login"
+                  style={{
+                    ...styles.loginLink,
+                    color: darkMode ? "#fff" : styles.loginLink.color
+                  }}
+                >
                   Login
                 </Link>
               </p>
-
             </div>
           ) : (
-            // ================= ABOUT PAGE =================
-            <div style={styles.aboutCard}>
-              
+            <div
+              style={{
+                ...styles.aboutCard,
+                background: darkMode ? "#1e1e1e" : styles.aboutCard.background,
+                color: darkMode ? "#fff" : "#000"
+              }}
+            >
               <h2 style={styles.heading}>Welcome to DriverNow</h2>
 
-              <p style={styles.aboutText}>
+              <p
+                style={{
+                  ...styles.aboutText,
+                  color: darkMode ? "#bbb" : styles.aboutText.color
+                }}
+              >
                 DriverNow is a modern car rental platform designed to provide
                 seamless and affordable travel experiences. Whether you need a
                 quick city ride or a long-distance journey, we offer a wide
                 range of vehicles with professional drivers.
               </p>
 
-              <div style={styles.features}>
+              <div
+                style={{
+                  ...styles.features,
+                  color: darkMode ? "#ccc" : styles.features.color
+                }}
+              >
                 <p>✔ Wide range of cars (Economy → Luxury)</p>
                 <p>✔ Transparent pricing</p>
                 <p>✔ Verified drivers</p>
@@ -120,7 +177,6 @@ const Home = () => {
               <Link to="/cars" style={styles.button}>
                 Explore Cars
               </Link>
-
             </div>
           )}
 

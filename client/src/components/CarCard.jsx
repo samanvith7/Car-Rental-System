@@ -2,9 +2,11 @@
 // Accept a car object as a prop and safely handle cases where the car data may be undefined.
 // Show the car name, availability status, base rent, and price per kilometer with clean UI styling.
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 const CarCard = ({ car }) => {
   const navigate = useNavigate();
+  const { darkMode } = useTheme();
 
   if (!car) return null;
 
@@ -15,13 +17,25 @@ const CarCard = ({ car }) => {
   };
 
   return (
-    <div style={styles.card}>
+    <div
+      style={{
+        ...styles.card,
+        background: darkMode ? "#1e1e1e" : styles.card.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
       
       {/* HEADER */}
       <div style={styles.top}>
         <div>
           <h3 style={styles.name}>{car?.name || "Unnamed Car"}</h3>
-          <p style={styles.category}>
+
+          <p
+            style={{
+              ...styles.category,
+              color: darkMode ? "#bbb" : styles.category.color
+            }}
+          >
             {car?.category?.toUpperCase() || "ECONOMY"}
           </p>
         </div>
@@ -38,7 +52,12 @@ const CarCard = ({ car }) => {
       </div>
 
       {/* SPECS */}
-      <div style={styles.specs}>
+      <div
+        style={{
+          ...styles.specs,
+          color: darkMode ? "#ccc" : styles.specs.color
+        }}
+      >
         <span>{car?.seats || 4} Seats</span>
         <span>{car?.fuelType || "Petrol"}</span>
         <span>{car?.transmission || "Manual"}</span>
@@ -46,7 +65,12 @@ const CarCard = ({ car }) => {
 
       {/* PRICE */}
       <div style={styles.priceBox}>
-        <p style={styles.base}>
+        <p
+          style={{
+            ...styles.base,
+            color: darkMode ? "#bbb" : styles.base.color
+          }}
+        >
           Base ₹{car?.baseRent ?? 0}
         </p>
 
@@ -55,7 +79,12 @@ const CarCard = ({ car }) => {
         </p>
       </div>
 
-      <div style={styles.divider}></div>
+      <div
+        style={{
+          ...styles.divider,
+          background: darkMode ? "#444" : styles.divider.background
+        }}
+      ></div>
 
       {/* BUTTON */}
       <button

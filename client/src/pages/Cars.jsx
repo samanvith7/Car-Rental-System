@@ -1,16 +1,15 @@
-// Create a cars listing page that fetches car data from the API on load.
-// Add a search input to filter cars by name.
-// Group cars by category (economy, sedan, suv, luxury) for better display.
-// Show loading and empty states when needed.
 import { useEffect, useState } from "react";
 import axios from "../api/api";
 import CarCard from "../components/CarCard";
+import { useTheme } from "../context/ThemeContext";
 
 const Cars = () => {
   const [cars, setCars] = useState([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [loading, setLoading] = useState(true);
+
+  const { darkMode } = useTheme();
 
   useEffect(() => {
     const fetchCars = async () => {
@@ -28,7 +27,6 @@ const Cars = () => {
     fetchCars();
   }, []);
 
-  // FILTER
   const filteredCars = cars.filter((car) => {
     const name = car?.name || "";
     const matchesSearch = name.toLowerCase().includes(search.toLowerCase());
@@ -38,7 +36,6 @@ const Cars = () => {
     return matchesSearch && matchesCategory;
   });
 
-  // GROUP
   const groupedCars = {
     economy: [],
     sedan: [],
@@ -54,12 +51,23 @@ const Cars = () => {
   });
 
   return (
-    <div style={styles.container}>
+    <div
+      style={{
+        ...styles.container,
+        background: darkMode ? "#121212" : styles.container.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
       
       {/* HEADER */}
       <div style={styles.header}>
         <h1 style={styles.title}>Explore Cars</h1>
-        <p style={styles.subtitle}>
+        <p
+          style={{
+            ...styles.subtitle,
+            color: darkMode ? "#bbb" : styles.subtitle.color
+          }}
+        >
           Find the perfect ride for your journey
         </p>
       </div>
@@ -69,7 +77,12 @@ const Cars = () => {
         <input
           type="text"
           placeholder="Search cars..."
-          style={styles.searchInput}
+          style={{
+            ...styles.searchInput,
+            background: darkMode ? "#333" : "#fff",
+            color: darkMode ? "#fff" : "#000",
+            border: darkMode ? "1px solid #555" : styles.searchInput.border
+          }}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -83,8 +96,19 @@ const Cars = () => {
             onClick={() => setActiveCategory(cat)}
             style={{
               ...styles.filterBtn,
-              background: activeCategory === cat ? "#000" : "#fff",
-              color: activeCategory === cat ? "#fff" : "#000"
+              background:
+                activeCategory === cat
+                  ? "#000"
+                  : darkMode
+                  ? "#222"
+                  : "#fff",
+              color:
+                activeCategory === cat
+                  ? "#fff"
+                  : darkMode
+                  ? "#fff"
+                  : "#000",
+              border: darkMode ? "1px solid #555" : styles.filterBtn.border
             }}
           >
             {cat.toUpperCase()}
@@ -94,9 +118,23 @@ const Cars = () => {
 
       {/* CONTENT */}
       {loading ? (
-        <p style={styles.center}>Loading cars...</p>
+        <p
+          style={{
+            ...styles.center,
+            color: darkMode ? "#bbb" : styles.center.color
+          }}
+        >
+          Loading cars...
+        </p>
       ) : filteredCars.length === 0 ? (
-        <p style={styles.center}>No cars found</p>
+        <p
+          style={{
+            ...styles.center,
+            color: darkMode ? "#bbb" : styles.center.color
+          }}
+        >
+          No cars found
+        </p>
       ) : (
         Object.keys(groupedCars).map((category) => {
           if (groupedCars[category].length === 0) return null;

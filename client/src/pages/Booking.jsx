@@ -1,15 +1,15 @@
-// Create a booking page component that gets the car ID from the URL.
-// Display a simple layout with booking information on the left.
-// Show the booking form on the right and pass the car ID to it.
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "../api/api";
 import BookingForm from "../components/BookingForm";
+import { useTheme } from "../context/ThemeContext";
 
 const Booking = () => {
   const { carId } = useParams();
   const [car, setCar] = useState(null);
   const [showModal, setShowModal] = useState(false);
+
+  const { darkMode } = useTheme();
 
   useEffect(() => {
     const fetchCar = async () => {
@@ -25,21 +25,40 @@ const Booking = () => {
   }, [carId]);
 
   return (
-    <div style={styles.container}>
-      <div style={styles.wrapper}>
-
+    <div
+      style={{
+        ...styles.container,
+        background: darkMode ? "#121212" : styles.container.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
+      <div
+        style={{
+          ...styles.wrapper,
+          background: darkMode ? "#1e1e1e" : styles.wrapper.background
+        }}
+      >
         {/* LEFT SIDE */}
         <div style={styles.left}>
           
           <h2 style={styles.heading}>Confirm Your Ride</h2>
 
-          {/* CLICKABLE CARD */}
           <div
-            style={styles.card}
+            style={{
+              ...styles.card,
+              background: darkMode ? "#2a2a2a" : styles.card.background,
+              color: darkMode ? "#fff" : "#000"
+            }}
             onClick={() => setShowModal(true)}
           >
             <h3>{car?.name || "Loading..."}</h3>
-            <p style={styles.sub}>
+
+            <p
+              style={{
+                ...styles.sub,
+                color: darkMode ? "#bbb" : styles.sub.color
+              }}
+            >
               ₹{car?.pricePerKm || 0}/km • Base ₹{car?.baseRent || 0}
             </p>
 
@@ -49,31 +68,44 @@ const Booking = () => {
               <span>{car?.transmission || "Manual"}</span>
             </div>
 
-            <p style={styles.viewMore}>Click to view details →</p>
+            <p
+              style={{
+                ...styles.viewMore,
+                color: darkMode ? "#aaa" : styles.viewMore.color
+              }}
+            >
+              Click to view details →
+            </p>
           </div>
 
-          {/* TRIP INFO */}
-          <div style={styles.tripBox}>
+          <div
+            style={{
+              ...styles.tripBox,
+              color: darkMode ? "#ccc" : styles.tripBox.color
+            }}
+          >
             <p>✔ Choose pickup & drop</p>
             <p>✔ Select driver</p>
             <p>✔ Auto price calculation</p>
           </div>
-
         </div>
 
         {/* RIGHT SIDE */}
         <div style={styles.right}>
           <BookingForm carId={carId} car={car} />
         </div>
-
       </div>
 
-      {/* 🔥 MODAL POPUP */}
+      {/* MODAL */}
       {showModal && (
         <div style={styles.overlay} onClick={() => setShowModal(false)}>
           
           <div
-            style={styles.modal}
+            style={{
+              ...styles.modal,
+              background: darkMode ? "#1e1e1e" : styles.modal.background,
+              color: darkMode ? "#fff" : "#000"
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <h2>{car?.name}</h2>
@@ -81,6 +113,7 @@ const Booking = () => {
             <p style={styles.modalText}>
               Price: ₹{car?.pricePerKm}/km
             </p>
+
             <p style={styles.modalText}>
               Base Rent: ₹{car?.baseRent}
             </p>
@@ -136,8 +169,7 @@ const styles = {
     padding: "20px",
     borderRadius: "12px",
     marginBottom: "20px",
-    cursor: "pointer",
-    transition: "0.2s"
+    cursor: "pointer"
   },
 
   sub: {
@@ -164,7 +196,6 @@ const styles = {
     lineHeight: "1.8"
   },
 
-  /* MODAL */
   overlay: {
     position: "fixed",
     top: 0,

@@ -1,8 +1,6 @@
-// Create a simple admin dashboard component with tabs for cars, drivers, and bookings.
-// Fetch all data (cars, drivers, bookings) from the API on load and store in state.
-// Allow adding and deleting cars and drivers with basic form validation.
 import { useEffect, useState } from "react";
 import axios from "../api/api";
+import { useTheme } from "../context/ThemeContext";
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("cars");
@@ -26,7 +24,7 @@ const AdminDashboard = () => {
     licenseNumber: ""
   });
 
-  /* ================= FETCH ================= */
+  const { darkMode } = useTheme();
 
   const fetchData = async () => {
     try {
@@ -48,8 +46,6 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchData();
   }, []);
-
-  /* ================= ADD ================= */
 
   const handleAddCar = async () => {
     try {
@@ -77,7 +73,6 @@ const AdminDashboard = () => {
 
       fetchData();
     } catch (err) {
-      console.error(err.response?.data);
       alert(err.response?.data?.error || "Failed to add car");
     }
   };
@@ -102,36 +97,21 @@ const AdminDashboard = () => {
 
       fetchData();
     } catch (err) {
-      console.error(err.response?.data);
       alert(err.response?.data?.error || "Failed to add driver");
     }
   };
 
-  /* ================= DELETE ================= */
-
   const handleDeleteCar = async (id) => {
-    try {
-      if (!window.confirm("Delete car?")) return;
-
-      await axios.delete(`/cars/${id}`);
-      fetchData();
-    } catch (err) {
-      alert("Delete failed");
-    }
+    if (!window.confirm("Delete car?")) return;
+    await axios.delete(`/cars/${id}`);
+    fetchData();
   };
 
   const handleDeleteDriver = async (id) => {
-    try {
-      if (!window.confirm("Delete driver?")) return;
-
-      await axios.delete(`/drivers/${id}`);
-      fetchData();
-    } catch (err) {
-      alert("Delete failed");
-    }
+    if (!window.confirm("Delete driver?")) return;
+    await axios.delete(`/drivers/${id}`);
+    fetchData();
   };
-
-  /* ================= FILTER ================= */
 
   const filteredCars = cars.filter((c) =>
     (c?.name || "").toLowerCase().includes(search.toLowerCase())
@@ -142,8 +122,13 @@ const AdminDashboard = () => {
   );
 
   return (
-    <div style={styles.container}>
-      
+    <div
+      style={{
+        ...styles.container,
+        background: darkMode ? "#121212" : styles.container.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
       {/* SIDEBAR */}
       <div style={styles.sidebar}>
         <h2>Admin</h2>
@@ -153,7 +138,19 @@ const AdminDashboard = () => {
             key={tab}
             style={{
               ...styles.tab,
-              ...(activeTab === tab ? styles.activeTab : {})
+              ...(activeTab === tab ? styles.activeTab : {}),
+              background:
+                activeTab === tab
+                  ? darkMode
+                    ? "#fff"
+                    : styles.activeTab.background
+                  : "transparent",
+              color:
+                activeTab === tab
+                  ? darkMode
+                    ? "#000"
+                    : styles.activeTab.color
+                  : "#fff"
             }}
             onClick={() => setActiveTab(tab)}
           >
@@ -163,48 +160,46 @@ const AdminDashboard = () => {
       </div>
 
       {/* CONTENT */}
-      <div style={styles.content}>
-
-        {/* SEARCH */}
+      <div
+        style={{
+          ...styles.content,
+          background: darkMode ? "#1e1e1e" : styles.content.background
+        }}
+      >
         <input
           placeholder="Search..."
-          style={styles.search}
+          style={{
+            ...styles.search,
+            background: darkMode ? "#333" : "#fff",
+            color: darkMode ? "#fff" : "#000",
+            border: darkMode ? "1px solid #555" : styles.search.border
+          }}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {/* ================= CARS ================= */}
+        {/* CARS */}
         {activeTab === "cars" && (
           <>
             <h2>Cars</h2>
 
             <div style={styles.form}>
-              <input
-                style={styles.input}
-                placeholder="Name"
-                value={carForm.name}
-                onChange={(e) =>
-                  setCarForm({ ...carForm, name: e.target.value })
-                }
-              />
-
-              <input
-                style={styles.input}
-                placeholder="Price/km"
-                value={carForm.pricePerKm}
-                onChange={(e) =>
-                  setCarForm({ ...carForm, pricePerKm: e.target.value })
-                }
-              />
-
-              <input
-                style={styles.input}
-                placeholder="Base Rent"
-                value={carForm.baseRent}
-                onChange={(e) =>
-                  setCarForm({ ...carForm, baseRent: e.target.value })
-                }
-              />
+              {["name", "pricePerKm", "baseRent"].map((field) => (
+                <input
+                  key={field}
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
+                  placeholder={field}
+                  value={carForm[field]}
+                  onChange={(e) =>
+                    setCarForm({ ...carForm, [field]: e.target.value })
+                  }
+                />
+              ))}
 
               <select
                 style={styles.input}
@@ -226,9 +221,15 @@ const AdminDashboard = () => {
             </div>
 
             {filteredCars.map((c) => (
-              <div key={c._id} style={styles.card}>
+              <div
+                key={c._id}
+                style={{
+                  ...styles.card,
+                  background: darkMode ? "#2a2a2a" : styles.card.background,
+                  color: darkMode ? "#fff" : "#000"
+                }}
+              >
                 {c.name} ({c.category}) - ₹{c.pricePerKm}/km
-
                 <button
                   style={styles.deleteBtn}
                   onClick={() => handleDeleteCar(c._id)}
@@ -240,41 +241,31 @@ const AdminDashboard = () => {
           </>
         )}
 
-        {/* ================= DRIVERS ================= */}
+        {/* DRIVERS */}
         {activeTab === "drivers" && (
           <>
             <h2>Drivers</h2>
 
             <div style={styles.form}>
-              <input
-                style={styles.input}
-                placeholder="Name"
-                value={driverForm.name}
-                onChange={(e) =>
-                  setDriverForm({ ...driverForm, name: e.target.value })
-                }
-              />
-
-              <input
-                style={styles.input}
-                placeholder="Phone"
-                value={driverForm.phone}
-                onChange={(e) =>
-                  setDriverForm({ ...driverForm, phone: e.target.value })
-                }
-              />
-
-              <input
-                style={styles.input}
-                placeholder="License"
-                value={driverForm.licenseNumber}
-                onChange={(e) =>
-                  setDriverForm({
-                    ...driverForm,
-                    licenseNumber: e.target.value
-                  })
-                }
-              />
+              {["name", "phone", "licenseNumber"].map((field) => (
+                <input
+                  key={field}
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
+                  placeholder={field}
+                  value={driverForm[field]}
+                  onChange={(e) =>
+                    setDriverForm({
+                      ...driverForm,
+                      [field]: e.target.value
+                    })
+                  }
+                />
+              ))}
 
               <button style={styles.addBtn} onClick={handleAddDriver}>
                 Add Driver
@@ -282,9 +273,15 @@ const AdminDashboard = () => {
             </div>
 
             {filteredDrivers.map((d) => (
-              <div key={d._id} style={styles.card}>
+              <div
+                key={d._id}
+                style={{
+                  ...styles.card,
+                  background: darkMode ? "#2a2a2a" : styles.card.background,
+                  color: darkMode ? "#fff" : "#000"
+                }}
+              >
                 {d.name} - {d.phone}
-
                 <button
                   style={styles.deleteBtn}
                   onClick={() => handleDeleteDriver(d._id)}
@@ -296,25 +293,29 @@ const AdminDashboard = () => {
           </>
         )}
 
-        {/* ================= BOOKINGS ================= */}
+        {/* BOOKINGS */}
         {activeTab === "bookings" && (
           <>
             <h2>Bookings</h2>
 
             {bookings.map((b) => (
-              <div key={b._id} style={styles.card}>
+              <div
+                key={b._id}
+                style={{
+                  ...styles.card,
+                  background: darkMode ? "#2a2a2a" : styles.card.background,
+                  color: darkMode ? "#fff" : "#000"
+                }}
+              >
                 {b.userId?.name} → {b.carId?.name} → ₹{b.totalPrice}
               </div>
             ))}
           </>
         )}
-
       </div>
     </div>
   );
 };
-
-/* ================= STYLES ================= */
 
 const styles = {
   container: {

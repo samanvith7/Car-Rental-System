@@ -1,13 +1,11 @@
-// Create a user dashboard component to display booking details.
-// Fetch user's bookings from the API when the component loads.
-// Show total number of bookings in a summary section.
-// Display each booking with car name, price, route, and driver details.
 import { useEffect, useState } from "react";
 import axios from "../api/api";
+import { useTheme } from "../context/ThemeContext";
 
 const Dashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const { darkMode } = useTheme();
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -24,8 +22,13 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div style={styles.container}>
-      
+    <div
+      style={{
+        ...styles.container,
+        background: darkMode ? "#121212" : styles.container.background,
+        color: darkMode ? "#fff" : "#000"
+      }}
+    >
       <h1 style={styles.title}>My Dashboard</h1>
 
       {/* SUMMARY */}
@@ -44,7 +47,11 @@ const Dashboard = () => {
           bookings.map((b) => (
             <div
               key={b._id}
-              style={styles.card}
+              style={{
+                ...styles.card,
+                background: darkMode ? "#1e1e1e" : styles.card.background,
+                color: darkMode ? "#fff" : "#000"
+              }}
               onClick={() => setSelectedBooking(b)}
             >
               <div style={styles.top}>
@@ -52,7 +59,12 @@ const Dashboard = () => {
                 <span style={styles.price}>₹{b.totalPrice}</span>
               </div>
 
-              <p style={styles.route}>
+              <p
+                style={{
+                  ...styles.route,
+                  color: darkMode ? "#bbb" : styles.route.color
+                }}
+              >
                 {b.pickupLocation} → {b.dropLocation}
               </p>
 
@@ -62,19 +74,30 @@ const Dashboard = () => {
 
               <div style={styles.footer}>
                 <span style={styles.status}>Confirmed</span>
-                <span style={styles.view}>View Details →</span>
+                <span
+                  style={{
+                    ...styles.view,
+                    color: darkMode ? "#fff" : styles.view.color
+                  }}
+                >
+                  View Details →
+                </span>
               </div>
             </div>
           ))
         )}
       </div>
 
-      {/* 🔥 MODAL */}
+      {/* MODAL */}
       {selectedBooking && (
         <div style={styles.modalOverlay}>
-          <div style={styles.modal}>
-
-            {/* HEADER */}
+          <div
+            style={{
+              ...styles.modal,
+              background: darkMode ? "#1e1e1e" : styles.modal.background,
+              color: darkMode ? "#fff" : "#000"
+            }}
+          >
             <div style={styles.modalHeader}>
               <h2>{selectedBooking.carId?.name}</h2>
               <span
@@ -85,8 +108,12 @@ const Dashboard = () => {
               </span>
             </div>
 
-            {/* DETAILS */}
-            <div style={styles.details}>
+            <div
+              style={{
+                ...styles.details,
+                color: darkMode ? "#bbb" : styles.details.color
+              }}
+            >
               <p>
                 <strong>Route:</strong><br />
                 {selectedBooking.pickupLocation} → {selectedBooking.dropLocation}
@@ -101,26 +128,53 @@ const Dashboard = () => {
               </p>
             </div>
 
-            {/* PAYMENT */}
-            <div style={styles.paymentBox}>
+            <div
+              style={{
+                ...styles.paymentBox,
+                background: darkMode ? "#222" : styles.paymentBox.background,
+                border: darkMode ? "1px solid #444" : styles.paymentBox.border
+              }}
+            >
               <h3 style={{ marginBottom: "10px" }}>Payment</h3>
 
-              <input placeholder="Card Number" style={styles.input} />
+              <input
+                placeholder="Card Number"
+                style={{
+                  ...styles.input,
+                  background: darkMode ? "#333" : "#fff",
+                  color: darkMode ? "#fff" : "#000",
+                  border: darkMode ? "1px solid #555" : styles.input.border
+                }}
+              />
 
               <div style={styles.row}>
-                <input placeholder="MM/YY" style={styles.input} />
-                <input placeholder="CVV" style={styles.input} />
+                <input
+                  placeholder="MM/YY"
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
+                />
+                <input
+                  placeholder="CVV"
+                  style={{
+                    ...styles.input,
+                    background: darkMode ? "#333" : "#fff",
+                    color: darkMode ? "#fff" : "#000",
+                    border: darkMode ? "1px solid #555" : styles.input.border
+                  }}
+                />
               </div>
 
               <button style={styles.payBtn}>
                 Pay ₹{selectedBooking.totalPrice}
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };
@@ -161,8 +215,7 @@ const styles = {
     padding: "20px",
     borderRadius: "14px",
     boxShadow: "0 6px 18px rgba(0,0,0,0.08)",
-    cursor: "pointer",
-    transition: "0.2s"
+    cursor: "pointer"
   },
 
   top: {
@@ -199,7 +252,6 @@ const styles = {
     color: "#000"
   },
 
-  /* MODAL */
   modalOverlay: {
     position: "fixed",
     top: 0,
