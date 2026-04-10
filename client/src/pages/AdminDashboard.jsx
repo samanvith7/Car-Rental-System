@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "../services/api";
+import API from "../services/api"; // ✅ FIX
 import { useTheme } from "../context/ThemeContext";
 
 const AdminDashboard = () => {
@@ -26,19 +26,16 @@ const AdminDashboard = () => {
 
   const { darkMode } = useTheme();
 
-  // FIX: Define a plain refetch trigger so other handlers can call it
   const [refreshKey, setRefreshKey] = useState(0);
   const refetch = () => setRefreshKey((k) => k + 1);
 
-  // FIX CORE: fetchData is defined INSIDE useEffect — no external reference,
-  // no ESLint exhaustive-deps warning at all
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [c, d, b] = await Promise.all([
-          axios.get("/cars"),
-          axios.get("/drivers"),
-          axios.get("/bookings")
+          API.get("/cars"),
+          API.get("/drivers"),
+          API.get("/bookings")
         ]);
 
         setCars(c.data || []);
@@ -51,7 +48,7 @@ const AdminDashboard = () => {
     };
 
     fetchData();
-  }, [refreshKey]); // re-runs whenever refetch() is called
+  }, [refreshKey]);
 
   const handleAddCar = async () => {
     try {
@@ -61,7 +58,7 @@ const AdminDashboard = () => {
         return alert("Fill all fields");
       }
 
-      await axios.post("/cars", {
+      await API.post("/cars", {
         name,
         pricePerKm: Number(pricePerKm),
         baseRent: Number(baseRent),
@@ -91,7 +88,7 @@ const AdminDashboard = () => {
         return alert("Fill all fields");
       }
 
-      await axios.post("/drivers", driverForm);
+      await API.post("/drivers", driverForm);
 
       alert("Driver added successfully");
 
@@ -110,7 +107,7 @@ const AdminDashboard = () => {
   const handleDeleteCar = async (id) => {
     if (!window.confirm("Delete car?")) return;
     try {
-      await axios.delete(`/cars/${id}`);
+      await API.delete(`/cars/${id}`);
       refetch();
     } catch (err) {
       alert(err.response?.data?.error || "Failed to delete car");
@@ -120,7 +117,7 @@ const AdminDashboard = () => {
   const handleDeleteDriver = async (id) => {
     if (!window.confirm("Delete driver?")) return;
     try {
-      await axios.delete(`/drivers/${id}`);
+      await API.delete(`/drivers/${id}`);
       refetch();
     } catch (err) {
       alert(err.response?.data?.error || "Failed to delete driver");
@@ -181,6 +178,7 @@ const AdminDashboard = () => {
         }}
       >
         <input
+          name="search" // ✅ FIX
           placeholder="Search..."
           style={{
             ...styles.search,
@@ -203,6 +201,7 @@ const AdminDashboard = () => {
               {["name", "pricePerKm", "baseRent"].map((field) => (
                 <input
                   key={field}
+                  name={field} // ✅ FIX
                   style={{
                     ...styles.input,
                     background: darkMode ? "#333" : "#fff",
@@ -218,6 +217,7 @@ const AdminDashboard = () => {
               ))}
 
               <select
+                name="category" // ✅ FIX
                 style={{
                   ...styles.input,
                   background: darkMode ? "#333" : "#fff",
@@ -271,6 +271,7 @@ const AdminDashboard = () => {
               {["name", "phone", "licenseNumber"].map((field) => (
                 <input
                   key={field}
+                  name={field} // ✅ FIX
                   style={{
                     ...styles.input,
                     background: darkMode ? "#333" : "#fff",
