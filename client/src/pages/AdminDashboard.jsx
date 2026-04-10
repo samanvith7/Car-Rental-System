@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "../api/api";
+import axios from "../services/api";
 import { useTheme } from "../context/ThemeContext";
 
 const AdminDashboard = () => {
@@ -26,26 +26,32 @@ const AdminDashboard = () => {
 
   const { darkMode } = useTheme();
 
-  const fetchData = async () => {
-    try {
-      const [c, d, b] = await Promise.all([
-        axios.get("/cars"),
-        axios.get("/drivers"),
-        axios.get("/bookings")
-      ]);
+  // FIX: Define a plain refetch trigger so other handlers can call it
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refetch = () => setRefreshKey((k) => k + 1);
 
-      setCars(c.data || []);
-      setDrivers(d.data || []);
-      setBookings(b.data || []);
-    } catch (err) {
-      console.error("Fetch Error:", err.response?.data || err.message);
-      alert("Failed to load data");
-    }
-  };
-
+  // FIX CORE: fetchData is defined INSIDE useEffect — no external reference,
+  // no ESLint exhaustive-deps warning at all
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [c, d, b] = await Promise.all([
+          axios.get("/cars"),
+          axios.get("/drivers"),
+          axios.get("/bookings")
+        ]);
+
+        setCars(c.data || []);
+        setDrivers(d.data || []);
+        setBookings(b.data || []);
+      } catch (err) {
+        console.error("Fetch Error:", err.response?.data || err.message);
+        alert("Failed to load data");
+      }
+    };
+
     fetchData();
-  }, []);
+  }, [refreshKey]); // re-runs whenever refetch() is called
 
   const handleAddCar = async () => {
     try {
@@ -71,7 +77,7 @@ const AdminDashboard = () => {
         category: ""
       });
 
-      fetchData();
+      refetch();
     } catch (err) {
       alert(err.response?.data?.error || "Failed to add car");
     }
@@ -95,7 +101,7 @@ const AdminDashboard = () => {
         licenseNumber: ""
       });
 
-      fetchData();
+      refetch();
     } catch (err) {
       alert(err.response?.data?.error || "Failed to add driver");
     }
@@ -103,14 +109,22 @@ const AdminDashboard = () => {
 
   const handleDeleteCar = async (id) => {
     if (!window.confirm("Delete car?")) return;
-    await axios.delete(`/cars/${id}`);
-    fetchData();
+    try {
+      await axios.delete(`/cars/${id}`);
+      refetch();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to delete car");
+    }
   };
 
   const handleDeleteDriver = async (id) => {
     if (!window.confirm("Delete driver?")) return;
-    await axios.delete(`/drivers/${id}`);
-    fetchData();
+    try {
+      await axios.delete(`/drivers/${id}`);
+      refetch();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed to delete driver");
+    }
   };
 
   const filteredCars = cars.filter((c) =>
@@ -170,6 +184,8 @@ const AdminDashboard = () => {
           placeholder="Search..."
           style={{
             ...styles.search,
+            width: "100%",
+            boxSizing: "border-box",
             background: darkMode ? "#333" : "#fff",
             color: darkMode ? "#fff" : "#000",
             border: darkMode ? "1px solid #555" : styles.search.border
@@ -202,7 +218,12 @@ const AdminDashboard = () => {
               ))}
 
               <select
-                style={styles.input}
+                style={{
+                  ...styles.input,
+                  background: darkMode ? "#333" : "#fff",
+                  color: darkMode ? "#fff" : "#000",
+                  border: darkMode ? "1px solid #555" : styles.input.border
+                }}
                 value={carForm.category}
                 onChange={(e) =>
                   setCarForm({ ...carForm, category: e.target.value })
@@ -307,7 +328,8 @@ const AdminDashboard = () => {
                   color: darkMode ? "#fff" : "#000"
                 }}
               >
-                {b.userId?.name} → {b.carId?.name} → ₹{b.totalPrice}
+                {b.userId?.name || "Unknown User"} →{" "}
+                {b.carId?.name || "Unknown Car"} → ₹{b.totalPrice ?? "N/A"}
               </div>
             ))}
           </>
